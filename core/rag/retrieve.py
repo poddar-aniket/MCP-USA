@@ -13,7 +13,7 @@ class Retriever:
 
     def index_products(self, products: list[dict]):
         texts = [
-            f"{p['title']} {p.get('platform')} {p.get('price')} INR"
+            f"{p.get('title', '')} {p.get('platform', '')} {p.get('price', '')} INR"
             for p in products
         ]
         vectors = self.embedder.embed(texts)

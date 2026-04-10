@@ -20,11 +20,9 @@ class LLMAdapter:
     """
 
     def __init__(self):
+        self.enabled = os.getenv("LLM_ENABLED", "false").strip().lower() == "true"
         api_key = os.getenv("GOOGLE_API_KEY")
-        if not api_key:
-            raise RuntimeError("GOOGLE_API_KEY not found in environment")
-
-        self.client = genai.Client(api_key=api_key)
+        self.client = genai.Client(api_key=api_key) if (self.enabled and api_key) else None
 
         # Primary + fallback models
         self.models = [
@@ -44,31 +42,50 @@ Rule 1: Provide a brief 1-sentence reasoning of what the user wants.
 Rule 2: Extract a BROAD, generic `search_query` of 1 to 3 words max. Strip all conversational filler and price constraints.
 Rule 3: Extract min and max prices as floats if mentioned.
 Rule 4: Determine the condition. If they ask for used/second-hand, set to 'refurbished'. If 'any', set to 'any'. Otherwise, default to 'new'.
-Rule 5: Provide a brief, proactive shopping suggestion (1-2 sentences) based on their budget and requested item.
+Rule 5: Determine the `intent`. Must be EXACTLY ONE of: "search" (for general finding), "similar" (to find similar alternatives to a product in history), "cheaper" (to find cheaper alternatives to a product in history), or "alternatives" (same as similar). If the user asks for "cheaper variants", output "cheaper".
+Rule 6: Provide a brief, proactive shopping suggestion (1-2 sentences) based on their budget and requested item.
 {history_context}
 User input:
 "{user_input}"
 """
 
         try:
-            response = self.client.models.generate_content(
-                model="gemini-1.5-flash",
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    response_mime_type="application/json",
-                    response_schema=ParsedQuery,
-                ),
-            )
-            raw_text = (response.text or "").strip()
-            parsed_dict = json.loads(raw_text)
+            if not self.client:
+                raise RuntimeError("GOOGLE_API_KEY not set; LLM disabled")
+                
+            parsed_dict = None
+            last_err = None
+            for model_name in self.models:
+                try:
+                    response = self.client.models.generate_content(
+                        model=model_name,
+                        contents=prompt,
+                        config=types.GenerateContentConfig(
+                            response_mime_type="application/json",
+                            response_schema=ParsedQuery,
+                        ),
+                    )
+                    raw_text = (response.text or "").strip()
+                    parsed_dict = json.loads(raw_text)
+                    break
+                except Exception as e:
+                    last_err = e
+                    continue
+            
+            if not parsed_dict:
+                raise last_err or RuntimeError("All models failed")
+                
             return ParsedQuery.model_validate(parsed_dict)
         except Exception as e:
             logger.error("Failed to analyze user intent: %s", str(e))
             # Fallback
+            error_msg = str(e)
             return ParsedQuery(
-                reasoning="Fallback due to LLM error.",
+                reasoning=f"Fallback due to LLM error: {error_msg}",
                 search_query=str(user_input)[:50],
+                intent="search",
                 condition="new",
+                suggestion=f"⚠️ LLM API Error: {error_msg}. Please check your `.env` file and regenerate a valid Google API key."
             )
 
     def _extract_text(self, user_input):
@@ -115,7 +132,8 @@ IMPORTANT RULES:
    you MUST include these tools in order:
    - generate_query
    - search_amazon
-   - search_flipkart
+   - search_ebay
+   - search_walmart
    - rank_results
 
 2. If the user is asking for SIMILAR / ALTERNATIVE / CHEAPER products
@@ -134,6 +152,27 @@ OUTPUT FORMAT (exact):
   "tool_sequence": ["tool_name_1", "tool_name_2"]
 }}
 """
+
+        if not self.client:
+            if self.enabled:
+                logger.warning("LLM enabled but GOOGLE_API_KEY missing; using deterministic tool plan.")
+            else:
+                logger.info("LLM disabled; using deterministic tool plan.")
+            lowered = text.lower()
+            if any(word in lowered for word in [
+                "similar",
+                "like this",
+                "alternative",
+                "alternatives",
+                "cheaper",
+            ]):
+                return ["find_similar_products"]
+
+            return [
+                "generate_query",
+                "search_amazon",
+                "rank_results",
+            ]
 
         for model_name in self.models:
             try:
@@ -181,6 +220,5 @@ OUTPUT FORMAT (exact):
         return [
             "generate_query",
             "search_amazon",
-            "search_flipkart",
             "rank_results",
         ]

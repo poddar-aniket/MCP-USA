@@ -9,10 +9,10 @@ from typing import Optional, Dict
 # Price range patterns  (e.g. "between $400 and $800", "under 800", "in the range 400 to 800")
 _PRICE_RANGE_RE = re.compile(
     r"("
-    r"between\s*[$₹]?\s*\d+[k]?\s*(?:and|to|-)\s*[$₹]?\s*\d+[k]?"
-    r"|in\s+the\s+range\s*[$₹]?\s*\d+[k]?\s*(?:to|-|and)\s*[$₹]?\s*\d+[k]?"
-    r"|(?:under|below|above|over|upto|within|less\s+than|more\s+than)\s*[$₹]?\s*\d+[k]?"
-    r"|[$₹]\s*\d+[k]?\s*(?:to|-|and)\s*[$₹]?\s*\d+[k]?"
+    r"between\s*[$₹]?\s*\d+[k]?\s*[$₹]?\s*(?:and|to|-)\s*[$₹]?\s*\d+[k]?\s*[$₹]?"
+    r"|in\s+(?:the\s+)?range\s*[$₹]?\s*\d+[k]?\s*[$₹]?\s*(?:to|-|and)\s*[$₹]?\s*\d+[k]?\s*[$₹]?"
+    r"|(?:under|below|above|over|upto|within|less\s+than|more\s+than)\s*[$₹]?\s*\d+[k]?\s*[$₹]?"
+    r"|[$₹]?\s*\d+[k]?\s*[$₹]?\s*(?:to|-|and)\s*[$₹]?\s*\d+[k]?\s*[$₹]?"
     r")",
     re.IGNORECASE,
 )
@@ -57,6 +57,7 @@ def parse_query(query: str) -> Dict[str, Optional[object]]:
 
     intent = "search"
     max_price = None
+    min_price = None
     reference_product = None
     product_name = None
 
@@ -92,26 +93,40 @@ def parse_query(query: str) -> Dict[str, Optional[object]]:
     elif contains_any(alternative_patterns):
         intent = "alternatives"
 
-    # ---------- Max price extraction ----------
-    price_patterns = [
-        r"under\s*₹?\s*(\d+(?:,\d+)?k?)",
-        r"below\s*₹?\s*(\d+(?:,\d+)?k?)",
-        r"less than\s*₹?\s*(\d+(?:,\d+)?k?)",
-        r"upto\s*₹?\s*(\d+(?:,\d+)?k?)",
-        r"within\s*₹?\s*(\d+(?:,\d+)?k?)",
+    # ---------- Range & Max price extraction ----------
+    range_patterns = [
+        r"(?:between|in\s+(?:the\s+)?range)\s*[$₹]?\s*(\d+(?:,\d+)?k?)\s*[$₹]?\s*(?:and|to|-)\s*[$₹]?\s*(\d+(?:,\d+)?k?)\s*[$₹]?",
+        r"[$₹]?\s*(\d+(?:,\d+)?k?)\s*[$₹]?\s*(?:to|-|and)\s*[$₹]?\s*(\d+(?:,\d+)?k?)\s*[$₹]?"
     ]
 
-    prices = []
-    for pattern in price_patterns:
+    for pattern in range_patterns:
         for match in re.findall(pattern, q):
-            val = match.replace(",", "")
-            if val.endswith("k"):
-                prices.append(int(val[:-1]) * 1000)
-            else:
-                prices.append(int(val))
+            v1, v2 = match[0].replace(",", ""), match[1].replace(",", "")
+            p1 = int(v1[:-1]) * 1000 if v1.endswith("k") else int(v1)
+            p2 = int(v2[:-1]) * 1000 if v2.endswith("k") else int(v2)
+            min_price = min(p1, p2)
+            max_price = max(p1, p2)
 
-    if prices:
-        max_price = min(prices)
+    if min_price is None and max_price is None:
+        price_patterns = [
+            r"under\s*[$₹]?\s*(\d+(?:,\d+)?k?)",
+            r"below\s*[$₹]?\s*(\d+(?:,\d+)?k?)",
+            r"less than\s*[$₹]?\s*(\d+(?:,\d+)?k?)",
+            r"upto\s*[$₹]?\s*(\d+(?:,\d+)?k?)",
+            r"within\s*[$₹]?\s*(\d+(?:,\d+)?k?)",
+        ]
+
+        prices = []
+        for pattern in price_patterns:
+            for match in re.findall(pattern, q):
+                val = match.replace(",", "")
+                if val.endswith("k"):
+                    prices.append(int(val[:-1]) * 1000)
+                else:
+                    prices.append(int(val))
+
+        if prices:
+            max_price = min(prices)
 
     # ---------- Reference product extraction ----------
     ref_patterns = [
@@ -164,8 +179,9 @@ def parse_query(query: str) -> Dict[str, Optional[object]]:
         "intent": intent,
         "product_name": product_name,
         "reference_product": reference_product,
+        "min_price": min_price,
         "max_price": max_price,
-        "platforms": ["amazon", "flipkart"],
+        "platforms": ["amazon", "ebay", "walmart"],
         "raw_query": raw_query,
         "valid": valid,
     }

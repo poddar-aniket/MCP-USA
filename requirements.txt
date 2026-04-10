@@ -1,0 +1,12 @@
+faiss-cpu>=1.8.0
+fastapi>=0.115.0
+google-genai>=1.0.0
+mcp>=1.0.0
+numpy>=1.26.0
+pydantic>=2.8.0
+python-dotenv>=1.0.0
+pytest>=8.0.0
+redis[asyncio]>=5.0.0
+requests>=2.31.0
+sentence-transformers>=2.7.0
+uvicorn>=0.30.0

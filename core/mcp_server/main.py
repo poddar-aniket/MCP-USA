@@ -8,7 +8,8 @@ def run_text_query(user_text: str) -> list:
     # Step 2: search marketplaces via registry
     results = []
     results.extend(TOOLS["search_amazon"](product))
-    results.extend(TOOLS["search_flipkart"](product))
+    results.extend(TOOLS["search_ebay"](product))
+    results.extend(TOOLS["search_walmart"](product))
 
     # Step 3: rank results via registry
     ranked = TOOLS["rank_results"](results)

@@ -6,7 +6,7 @@
   "properties": {
     "platform": {
       "type": "string",
-      "description": "Marketplace name (Amazon, Flipkart)"
+      "description": "Marketplace name (Amazon, eBay, Walmart)"
     },
     "title": {
       "type": ["string", "null"],
@@ -18,7 +18,7 @@
     },
     "currency": {
       "type": "string",
-      "enum": ["INR"]
+      "enum": ["USD", "INR"]
     },
     "rating": {
       "type": ["number", "null"],

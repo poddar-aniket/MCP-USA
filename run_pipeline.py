@@ -1,6 +1,7 @@
 from core.mcp_server.tools.generate_query import generate_query_from_text
 from services.search.amazon import search_amazon
-from services.search.flipkart import search_flipkart
+from services.search.ebay import search_ebay
+from services.search.walmart import search_walmart
 from services.ranking.final import rank_results
 
 
@@ -12,9 +13,10 @@ def main():
 
     # Step 2: search marketplaces
     amazon_results = search_amazon(product)
-    flipkart_results = search_flipkart(product)
+    ebay_results = search_ebay(product)
+    walmart_results = search_walmart(product)
 
-    all_results = amazon_results + flipkart_results
+    all_results = amazon_results + ebay_results + walmart_results
 
     # Step 3: rank results
     ranked_results = rank_results(all_results)

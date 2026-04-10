@@ -73,9 +73,12 @@ class AIEngine:
     def handle_input(self, user_input: str, history: list[dict] = None, result_mode: str = "top_5_overall", item_condition: str = "any"):
         history = history or []
         
-        parsed_intent = self.llm.analyze_user_intent(user_input, history)
-        print(f"\n🧠 AI Reasoning: {parsed_intent.reasoning}")
-        print(f"🎯 Search Query: {parsed_intent.search_query}\n")
+        parsed_intent = None
+        if getattr(self.llm, "enabled", False):
+            parsed_intent = self.llm.analyze_user_intent(user_input, history)
+        if parsed_intent:
+            print(f"\nAI Reasoning: {parsed_intent.reasoning}")
+            print(f"Search Query: {parsed_intent.search_query}\n")
 
         query = parse_query(user_input)
 
@@ -83,6 +86,11 @@ class AIEngine:
             query["search_query"] = parsed_intent.search_query
             query["product_name"] = parsed_intent.search_query
             query["raw_query"] = parsed_intent.search_query
+            query["intent"] = parsed_intent.intent
+            
+            if parsed_intent.intent in ["similar", "cheaper", "alternatives"]:
+                query["reference_product"] = parsed_intent.search_query
+
             if parsed_intent.min_price is not None:
                 query["min_price"] = parsed_intent.min_price
             if parsed_intent.max_price is not None:
@@ -91,19 +99,21 @@ class AIEngine:
 
         # Defensive guard
         if not query or not query.get("intent"):
-            return [], parsed_intent.suggestion
+            return [], getattr(parsed_intent, "suggestion", None)
 
         intent = query["intent"]
 
         # Deterministic intents NEVER touch LLM
+        suggestion = getattr(parsed_intent, "suggestion", None)
+
         if intent in FIXED_TOOL_PLANS:
             if intent == "search":
-                return self._run_search(query, result_mode=result_mode, item_condition=item_condition), parsed_intent.suggestion
+                return self._run_search(query, result_mode=result_mode, item_condition=item_condition), suggestion
             else:
-                return self._run_similarity(query), parsed_intent.suggestion
+                return self._run_similarity(query), suggestion
 
         # Rare fallback only
-        return self._run_llm_fallback(query, history), parsed_intent.suggestion
+        return self._run_llm_fallback(query, history), suggestion
 
     # ==================================================
     # SEARCH FLOW (LIVE DATA)
@@ -209,9 +219,6 @@ class AIEngine:
             return results  # Don't over-filter; give back originals as safety net
 
         # ------- Pass 2: Dynamic outlier price filter -------
-        if min_price_specified:
-            return pass1  # User explicitly set a floor — respect it, skip outlier check
-
         def _price(item):
             try:
                 return float(
@@ -221,21 +228,41 @@ class AIEngine:
             except (TypeError, ValueError):
                 return 0.0
 
-        prices = [_price(i) for i in pass1 if _price(i) > 0]
-        if not prices:
-            return pass1
+        if min_price_specified:
+            pass2 = pass1  # User explicitly set a floor — respect it, skip dynamic outlier check
+        else:
+            prices = [_price(i) for i in pass1 if _price(i) > 0]
+            if not prices:
+                pass2 = pass1
+            else:
+                batch_max = max(prices)
+                if batch_max < 50:
+                    pass2 = pass1
+                else:
+                    threshold = batch_max * 0.10  # Drop anything below 10% of the top price
+                    pass2 = [i for i in pass1 if _price(i) >= threshold]
+            
+            if not pass2:
+                pass2 = pass1
 
-        max_price = max(prices)
+        # ------- Pass 3: Hard Absolute Budget Constraints -------
+        q_min = query.get("min_price")
+        q_max = query.get("max_price")
 
-        # Skip outlier filter for genuinely cheap searches (batch max < $50)
-        if max_price < 50:
-            return pass1
+        if q_min is not None or q_max is not None:
+            pass3 = []
+            for item in pass2:
+                p = _price(item)
+                if p <= 0:
+                    continue
+                if q_min is not None and p < q_min:
+                    continue
+                if q_max is not None and p > q_max:
+                    continue
+                pass3.append(item)
+            return pass3
 
-        threshold = max_price * 0.10  # Drop anything below 10% of the top price
-        pass2 = [i for i in pass1 if _price(i) >= threshold]
-
-        # Safety net: never return empty; fall back to pass1
-        return pass2 if pass2 else pass1
+        return pass2
 
     # ==================================================
     # FUZZY DEDUPLICATION

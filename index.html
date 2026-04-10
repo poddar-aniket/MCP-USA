@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -27,21 +28,24 @@
             background-color: #0f172a;
             color: #f8fafc;
         }
-        
+
         /* Custom scrollbars for chat container */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
         }
+
         ::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.05); 
+            background: rgba(255, 255, 255, 0.05);
         }
+
         ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.2); 
+            background: rgba(255, 255, 255, 0.2);
             border-radius: 4px;
         }
+
         ::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.3); 
+            background: rgba(255, 255, 255, 0.3);
         }
 
         /* Product Carousel Hiding Scrollbar but keeping functionality */
@@ -51,9 +55,17 @@
 
         /* Animations */
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
+
         .animate-fade-in {
             animation: fadeIn 0.3s ease-out forwards;
         }
@@ -69,12 +81,15 @@
             animation: dotFlashing 1s infinite linear alternate;
             animation-delay: 0.5s;
         }
-        .dot-flashing::before, .dot-flashing::after {
+
+        .dot-flashing::before,
+        .dot-flashing::after {
             content: '';
             display: inline-block;
             position: absolute;
             top: 0;
         }
+
         .dot-flashing::before {
             left: -12px;
             width: 8px;
@@ -85,6 +100,7 @@
             animation: dotFlashing 1s infinite alternate;
             animation-delay: 0s;
         }
+
         .dot-flashing::after {
             left: 12px;
             width: 8px;
@@ -95,12 +111,20 @@
             animation: dotFlashing 1s infinite alternate;
             animation-delay: 1s;
         }
+
         @keyframes dotFlashing {
-            0% { background-color: #94a3b8; }
-            50%, 100% { background-color: rgba(148, 163, 184, 0.2); }
+            0% {
+                background-color: #94a3b8;
+            }
+
+            50%,
+            100% {
+                background-color: rgba(148, 163, 184, 0.2);
+            }
         }
     </style>
 </head>
+
 <body class="h-screen w-full flex flex-col font-sans antialiased selection:bg-blue-500/30">
 
     <!-- Fixed Header -->
@@ -109,13 +133,15 @@
             <h1 class="text-xl md:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
                 <span class="text-2xl">🛒</span> MCP Shopping Assistant
             </h1>
-            <button id="clear-chat-btn" class="text-xs text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded-lg transition-colors border border-white/10">Clear Chat</button>
+            <button id="clear-chat-btn"
+                class="text-xs text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded-lg transition-colors border border-white/10">Clear
+                Chat</button>
         </div>
     </header>
 
     <!-- Scrollable Chat History -->
     <main id="chat-container" class="flex-1 w-full max-w-4xl mx-auto p-4 md:p-6 overflow-y-auto flex flex-col gap-6">
-        
+
         <!-- Welcome Message -->
         <div class="flex flex-col items-start max-w-[85%] animate-fade-in">
             <div class="bg-darkCard border border-white/5 rounded-2xl rounded-tl-sm px-6 py-4 shadow-sm text-slate-200">
@@ -129,42 +155,41 @@
 
     <!-- Fixed Input Area -->
     <footer class="w-full bg-darkBg border-t border-white/5 p-4 flex-none shadow-[0_-10px_40px_rgba(0,0,0,0.2)]">
-        
+
         <!-- Selectors -->
         <div class="max-w-4xl mx-auto mb-2 flex justify-end gap-2">
-            <select id="condition-select" class="bg-darkCard border border-white/10 text-slate-300 text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 cursor-pointer transition-all appearance-none pr-8 relative" style="background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'16\\' height=\\'16\\' fill=\\'none\\' viewBox=\\'0 0 24 24\\' stroke=\\'%2394a3b8\\'><path stroke-linecap=\\'round\\' stroke-linejoin=\\'round\\' stroke-width=\\'2\\' d=\\'M19 9l-7 7-7-7\\'/></svg>'); background-repeat: no-repeat; background-position: right 8px center;">
+            <select id="condition-select"
+                class="bg-darkCard border border-white/10 text-slate-300 text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 cursor-pointer transition-all appearance-none pr-8 relative"
+                style="background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'16\\' height=\\'16\\' fill=\\'none\\' viewBox=\\'0 0 24 24\\' stroke=\\'%2394a3b8\\'><path stroke-linecap=\\'round\\' stroke-linejoin=\\'round\\' stroke-width=\\'2\\' d=\\'M19 9l-7 7-7-7\\'/></svg>'); background-repeat: no-repeat; background-position: right 8px center;">
                 <option value="any">Any Condition</option>
                 <option value="new">Brand New Only</option>
                 <option value="refurbished">Refurbished / Used</option>
             </select>
-            
-            <select id="result-mode-select" class="bg-darkCard border border-white/10 text-slate-300 text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 cursor-pointer transition-all appearance-none pr-8 relative" style="background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'16\\' height=\\'16\\' fill=\\'none\\' viewBox=\\'0 0 24 24\\' stroke=\\'%2394a3b8\\'><path stroke-linecap=\\'round\\' stroke-linejoin=\\'round\\' stroke-width=\\'2\\' d=\\'M19 9l-7 7-7-7\\'/></svg>'); background-repeat: no-repeat; background-position: right 8px center;">
+
+            <select id="result-mode-select"
+                class="bg-darkCard border border-white/10 text-slate-300 text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 cursor-pointer transition-all appearance-none pr-8 relative"
+                style="background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'16\\' height=\\'16\\' fill=\\'none\\' viewBox=\\'0 0 24 24\\' stroke=\\'%2394a3b8\\'><path stroke-linecap=\\'round\\' stroke-linejoin=\\'round\\' stroke-width=\\'2\\' d=\\'M19 9l-7 7-7-7\\'/></svg>'); background-repeat: no-repeat; background-position: right 8px center;">
                 <option value="top_5_overall">Top 5 Overall (Cheapest)</option>
                 <option value="top_1_each">Best from Each Store (Amazon, eBay, Walmart)</option>
             </select>
         </div>
 
-        <form id="chat-form" class="max-w-4xl mx-auto flex items-end gap-3 rounded-2xl bg-darkCard border border-white/10 p-2 focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/50 transition-all">
-            
-            <textarea 
-                id="chat-input" 
-                rows="1"
-                placeholder="Message your shopping assistant..." 
-                class="flex-1 bg-transparent text-white px-4 py-3 outline-none resize-none max-h-32 placeholder:text-slate-500 text-[15px]"
-                required
-            ></textarea>
+        <form id="chat-form"
+            class="max-w-4xl mx-auto flex items-end gap-3 rounded-2xl bg-darkCard border border-white/10 p-2 focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/50 transition-all">
 
-            <button 
-                type="submit" 
-                id="send-button"
-                class="flex-none p-3 mb-1 bg-primary hover:bg-primaryHover text-white rounded-xl shadow-md transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed hidden md:flex"
-            >
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            <textarea id="chat-input" rows="1" placeholder="Message your shopping assistant..."
+                class="flex-1 bg-transparent text-white px-4 py-3 outline-none resize-none max-h-32 placeholder:text-slate-500 text-[15px]"
+                required></textarea>
+
+            <button type="submit" id="send-button"
+                class="flex-none p-3 mb-1 bg-primary hover:bg-primaryHover text-white rounded-xl shadow-md transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed hidden md:flex">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
             </button>
-            <button 
-                type="submit" 
-                class="flex-none p-3 mb-1 bg-primary text-white rounded-xl md:hidden"
-            >
+            <button type="submit" class="flex-none p-3 mb-1 bg-primary text-white rounded-xl md:hidden">
                 Send
             </button>
         </form>
@@ -204,7 +229,7 @@
         });
 
         // Auto-resize textarea
-        chatInput.addEventListener('input', function() {
+        chatInput.addEventListener('input', function () {
             this.style.height = 'auto';
             this.style.height = (this.scrollHeight) + 'px';
             if (this.value.trim() !== '') {
@@ -217,7 +242,7 @@
         });
 
         // Submit via Enter (unless Shift+Enter)
-        chatInput.addEventListener('keydown', function(e) {
+        chatInput.addEventListener('keydown', function (e) {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
                 if (this.value.trim() !== '') sendButton.click();
@@ -237,7 +262,7 @@
 
             // 2. Add User Message to Chat
             appendUserMessage(message);
-            
+
             // Push user message to persistent array
             chatHistory.push({ role: "user", content: message });
             saveHistory();
@@ -258,11 +283,16 @@
                 });
 
                 if (!response.ok) {
-                    throw new Error(`API Error: ${response.status}`);
+                    let errorDetail = `API Error: ${response.status}`;
+                    try {
+                        const errorData = await response.json();
+                        if (errorData.detail) errorDetail += ` - ${errorData.detail}`;
+                    } catch (e) { }
+                    throw new Error(errorDetail);
                 }
 
                 const data = await response.json();
-                
+
                 // 5. Remove Thinking Bubble
                 document.getElementById(thinkingId).remove();
 
@@ -365,16 +395,16 @@
             div.className = "flex flex-col items-start w-full animate-fade-in py-2";
 
             let cardsHtml = '';
-            
+
             products.forEach((product, idx) => {
                 const rank = idx + 1;
                 const price = formatCurrency(product.price, product.currency || 'USD');
-                
+
                 // Color badges depending on platform
                 let badgeStyle = "bg-slate-700 text-white";
-                if(product.platform.toLowerCase() === 'amazon') badgeStyle = "bg-orange-500/10 text-orange-400 border border-orange-500/20";
-                if(product.platform.toLowerCase() === 'ebay') badgeStyle = "bg-yellow-500/10 text-yellow-400 border border-yellow-500/20";
-                if(product.platform.toLowerCase() === 'walmart') badgeStyle = "bg-blue-500/10 text-blue-400 border border-blue-500/20";
+                if (product.platform.toLowerCase() === 'amazon') badgeStyle = "bg-orange-500/10 text-orange-400 border border-orange-500/20";
+                if (product.platform.toLowerCase() === 'ebay') badgeStyle = "bg-yellow-500/10 text-yellow-400 border border-yellow-500/20";
+                if (product.platform.toLowerCase() === 'walmart') badgeStyle = "bg-blue-500/10 text-blue-400 border border-blue-500/20";
 
                 cardsHtml += `
                     <div class="flex-none w-[280px] bg-darkCard border border-white/10 rounded-2xl p-5 flex flex-col snap-start shrink-0 relative hover:border-white/20 transition-colors">
@@ -425,14 +455,14 @@
         // ==========================================
         // Utils
         // ==========================================
-        
+
         function formatCurrency(amount, currency = 'USD') {
             try {
                 return new Intl.NumberFormat('en-US', {
                     style: 'currency',
                     currency: currency,
                 }).format(amount);
-            } catch(e) {
+            } catch (e) {
                 return `$${amount}`;
             }
         }
@@ -471,9 +501,10 @@
                 });
             }
         }
-        
+
         renderHistoryOnLoad();
 
     </script>
 </body>
+
 </html>
