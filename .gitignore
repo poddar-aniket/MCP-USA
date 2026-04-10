@@ -22,14 +22,20 @@ env/
 # ======================
 .pytest_cache/
 .coverage
+.coverage.*
 htmlcov/
+coverage.xml
+.hypothesis/
+.tox/
+.nox/
 
 # ======================
-# Build & Dist
+# Build & Packaging
 # ======================
 dist/
 build/
 *.egg-info/
+pip-wheel-metadata/
 
 # ======================
 # Project Specific
@@ -43,14 +49,10 @@ local_memory/
 # ======================
 node_modules/
 frontend/node_modules/
-
 .next/
 frontend/.next/
-
 out/
 frontend/out/
-
-build/
 frontend/build/
 
 # ======================
@@ -71,3 +73,11 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# ======================
+# Optional Useful Extras
+# ======================
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.sqlite3
